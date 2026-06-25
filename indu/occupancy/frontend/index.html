@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ugly Parking Occupancy</title>
+  <style>
+    body { background: #b6ff00; color: #13008a; font-family: "Comic Sans MS", cursive, sans-serif; margin: 20px; }
+    h1 { background: red; color: yellow; padding: 10px; border: 6px dotted blue; }
+    form { background: #ffb3f1; border: 8px ridge orange; padding: 15px; max-width: 520px; }
+    label { display: block; margin: 8px 0; font-weight: bold; }
+    input, select, button { font-size: 18px; margin-left: 8px; }
+    button { background: cyan; border: 5px outset purple; padding: 8px 18px; cursor: pointer; }
+    #result { margin-top: 20px; padding: 18px; background: black; color: lime; font-size: 28px; }
+  </style>
+</head>
+<body>
+  <h1>Parking Occupancy Predictor but Ugly</h1>
+  <p>Fill random stuff and hit the big button.</p>
+
+  <form id="predict-form">
+    <label>Parking ID <input name="parking_id" type="number" value="2" min="1"></label>
+    <label>Hour <input name="hour" type="number" value="17" min="0" max="23"></label>
+    <label>Day of week <input name="day_of_week" type="number" value="6" min="0" max="6"></label>
+    <label>Temperature <input name="temperature" type="number" value="25.9" step="0.1"></label>
+    <label>Weather
+      <select name="weather">
+        <option value="soleil">soleil</option>
+        <option value="nuage">nuage</option>
+        <option value="pluie">pluie</option>
+        <option value="orage">orage</option>
+      </select>
+    </label>
+    <label>Event nearby <input name="event_nearby" type="number" value="0" min="0" max="1"></label>
+    <label>Parking type
+      <select name="parking_type">
+        <option value="centre_ville">centre_ville</option>
+        <option value="residentiel">residentiel</option>
+        <option value="evenementiel">evenementiel</option>
+        <option value="touristique">touristique</option>
+      </select>
+    </label>
+    <label>Entries last hour <input name="entries_last_hour" type="number" value="32" min="0"></label>
+    <label>Exits last hour <input name="exits_last_hour" type="number" value="27" min="0"></label>
+    <button type="submit">PREDICT NOW!!!</button>
+  </form>
+
+  <div id="result">No prediction yet.</div>
+
+  <script>
+    const form = document.getElementById('predict-form');
+    const result = document.getElementById('result');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      result.textContent = 'loading... probably...';
+
+      const data = Object.fromEntries(new FormData(form).entries());
+      for (const key of ['parking_id', 'hour', 'day_of_week', 'temperature', 'event_nearby', 'entries_last_hour', 'exits_last_hour']) {
+        data[key] = Number(data[key]);
+      }
+
+      try {
+        const response = await fetch('http://localhost:8000/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const json = await response.json();
+        result.textContent = `Occupation rate: ${json.occupation_rate}% (${json.model})`;
+      } catch (error) {
+        result.textContent = `BROKEN: ${error}`;
+      }
+    });
+  </script>
+</body>
+</html>

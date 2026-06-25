@@ -1,0 +1,29 @@
+services:
+  backend:
+    build: ./backend
+    container_name: occupancy-backend
+    environment:
+      ML_SERVICE_URL: http://ml:8001
+    ports:
+      - "8000:8000"
+    depends_on:
+      - ml
+
+  ml:
+    build: ./ml
+    container_name: occupancy-ml
+    volumes:
+      - ../../best_model_GradientBoostingRegressor.pkl:/app/best_model_GradientBoostingRegressor.pkl:ro
+      - ../../parking_dataset.csv:/app/parking_dataset.csv:ro
+    ports:
+      - "8001:8001"
+
+  frontend:
+    image: nginx:alpine
+    container_name: occupancy-frontend
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
